@@ -90,7 +90,7 @@ var Schema = json.RawMessage(`{
     "sentiment": {
       "type": "string",
       "enum": ["positive", "neutral", "negative"],
-      "description": "The customer's overall attitude in this interaction."
+      "description": "Outlook for the business with this customer after the interaction, not the customer's mood: positive = interest or progress toward a deal, neutral = routine visit or no change, negative = deal lost, complaint or churn risk."
     },
     "key_points": {
       "type": "array",
@@ -122,6 +122,7 @@ Rules:
 - Only use information stated in the transcript. Never invent names, companies, dates or numbers; use null or an empty list instead.
 - Write summary, key_points and next step titles in the same language the rep spoke. Keys and enum values stay English.
 - Resolve relative dates ("tomorrow", "next Friday", "end of month") against the recording date given by the user message. Output YYYY-MM-DD.
+- Sentiment rates the business outlook after the interaction, not how friendly the conversation was.
 - Priority is HIGH when the rep signals urgency or a deadline within 3 days, LOW for nice-to-haves, MEDIUM otherwise.
 - The summary is for a colleague who reads the CRM later: who, what happened, what matters.`
 
