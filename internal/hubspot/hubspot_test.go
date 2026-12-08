@@ -3,6 +3,7 @@ package hubspot
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -137,5 +138,40 @@ func TestSyncPartialFailure(t *testing.T) {
 	}
 	if res.NoteID != "1" {
 		t.Errorf("the note written before the failure should be reported, got %+v", res)
+	}
+}
+
+func TestCheckContact(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet || r.Header.Get("Authorization") != "Bearer pat-test" {
+			t.Errorf("request = %s %s", r.Method, r.Header.Get("Authorization"))
+		}
+		switch r.URL.Path {
+		case "/crm/v3/objects/contacts/501":
+			w.Write([]byte(`{"id":"501"}`))
+		case "/crm/v3/objects/contacts/503":
+			w.WriteHeader(http.StatusServiceUnavailable)
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	defer srv.Close()
+	c := &Client{Token: "pat-test", BaseURL: srv.URL}
+
+	if err := c.CheckContact(context.Background(), "501"); err != nil {
+		t.Errorf("existing contact: %v", err)
+	}
+	if err := c.CheckContact(context.Background(), "12345"); !errors.Is(err, ErrContactNotFound) {
+		t.Errorf("missing contact: err = %v, want ErrContactNotFound", err)
+	}
+	if err := c.CheckContact(context.Background(), "503"); err == nil || errors.Is(err, ErrContactNotFound) {
+		t.Errorf("HubSpot outage must not look like a missing contact: err = %v", err)
+	}
+	if err := c.CheckContact(context.Background(), ""); err != nil {
+		t.Errorf("no contact ID should pass: %v", err)
+	}
+	dry := &Client{BaseURL: "http://must-not-be-called.invalid"}
+	if err := dry.CheckContact(context.Background(), "12345"); err != nil {
+		t.Errorf("dry run should accept any ID: %v", err)
 	}
 }

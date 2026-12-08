@@ -21,13 +21,15 @@ import (
 )
 
 type fakeAI struct {
-	transcript string
-	note       notes.VoiceNote
-	err        error
-	gotDate    time.Time
+	transcribed bool
+	transcript  string
+	note        notes.VoiceNote
+	err         error
+	gotDate     time.Time
 }
 
 func (f *fakeAI) Transcribe(_ context.Context, audio io.Reader, _ string) (string, error) {
+	f.transcribed = true
 	io.Copy(io.Discard, audio)
 	return f.transcript, nil
 }
@@ -145,5 +147,38 @@ func TestHealth(t *testing.T) {
 	newServer(&fakeAI{}).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/healthz", nil))
 	if rec.Code != http.StatusOK || !bytes.Contains(rec.Body.Bytes(), []byte(`"crm_mode":"dry_run"`)) {
 		t.Errorf("status = %d, body = %s", rec.Code, rec.Body)
+	}
+}
+
+func TestCreateVoiceNoteUnknownContact(t *testing.T) {
+	hs := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet {
+			t.Errorf("nothing may be written for an unknown contact, got %s %s", r.Method, r.URL.Path)
+		}
+		w.WriteHeader(http.StatusNotFound)
+	}))
+	defer hs.Close()
+
+	gin.SetMode(gin.TestMode)
+	ai := &fakeAI{transcript: "x", note: goodNote()}
+	r := gin.New()
+	(&Handler{
+		Pipeline: &pipeline.Pipeline{Transcriber: ai, Extractor: ai, CRM: &hubspot.Client{Token: "pat-test", BaseURL: hs.URL}},
+		Timeout:  5 * time.Second,
+	}).Routes(r)
+
+	rec := httptest.NewRecorder()
+	r.ServeHTTP(rec, upload(t, "note.m4a", map[string]string{"contact_id": "12345"}))
+
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("status = %d, want 400, body = %s", rec.Code, rec.Body)
+	}
+	var body errorResponse
+	json.Unmarshal(rec.Body.Bytes(), &body)
+	if body.Stage != pipeline.StageContact || body.Result != nil {
+		t.Errorf("body = %+v", body)
+	}
+	if ai.transcribed {
+		t.Error("audio was transcribed although the contact does not exist")
 	}
 }

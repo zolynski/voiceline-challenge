@@ -7,10 +7,12 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"html"
 	"io"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 
@@ -63,6 +65,33 @@ type association struct {
 type associationType struct {
 	Category string `json:"associationCategory"`
 	TypeID   int    `json:"associationTypeId"`
+}
+
+// ErrContactNotFound means the contact ID sent with the request does not
+// exist in the HubSpot account.
+var ErrContactNotFound = errors.New("contact not found in HubSpot")
+
+// CheckContact confirms the contact exists, so a wrong ID fails before any
+// audio is transcribed or anything is written. In dry-run mode there is no
+// token to check with, so any ID is accepted.
+func (c *Client) CheckContact(ctx context.Context, contactID string) error {
+	if c.DryRun() || contactID == "" {
+		return nil
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet,
+		c.BaseURL+"/crm/v3/objects/contacts/"+url.PathEscape(contactID), nil)
+	if err != nil {
+		return err
+	}
+	_, err = c.send(req)
+	var apiErr *APIError
+	if errors.As(err, &apiErr) && (apiErr.Status == http.StatusNotFound || apiErr.Status == http.StatusBadRequest) {
+		return fmt.Errorf("%w: %s", ErrContactNotFound, contactID)
+	}
+	if err != nil {
+		return fmt.Errorf("hubspot: checking contact %s: %w", contactID, err)
+	}
+	return nil
 }
 
 // Sync writes the note and its follow-up tasks. contactID may be empty, in
@@ -196,24 +225,11 @@ func (c *Client) create(ctx context.Context, r Request) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	req.Header.Set("Authorization", "Bearer "+c.Token)
 	req.Header.Set("Content-Type", "application/json")
 
-	httpClient := c.HTTP
-	if httpClient == nil {
-		httpClient = http.DefaultClient
-	}
-	res, err := httpClient.Do(req)
+	body, err := c.send(req)
 	if err != nil {
 		return "", err
-	}
-	defer res.Body.Close()
-	body, err := io.ReadAll(io.LimitReader(res.Body, 1<<20))
-	if err != nil {
-		return "", err
-	}
-	if res.StatusCode/100 != 2 {
-		return "", &APIError{Status: res.StatusCode, Body: string(body)}
 	}
 	var out struct {
 		ID string `json:"id"`
@@ -222,4 +238,25 @@ func (c *Client) create(ctx context.Context, r Request) (string, error) {
 		return "", fmt.Errorf("decoding response: %w", err)
 	}
 	return out.ID, nil
+}
+
+func (c *Client) send(req *http.Request) ([]byte, error) {
+	req.Header.Set("Authorization", "Bearer "+c.Token)
+	httpClient := c.HTTP
+	if httpClient == nil {
+		httpClient = http.DefaultClient
+	}
+	res, err := httpClient.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer res.Body.Close()
+	body, err := io.ReadAll(io.LimitReader(res.Body, 1<<20))
+	if err != nil {
+		return nil, err
+	}
+	if res.StatusCode/100 != 2 {
+		return nil, &APIError{Status: res.StatusCode, Body: string(body)}
+	}
+	return body, nil
 }

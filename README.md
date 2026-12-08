@@ -63,7 +63,7 @@ curl -s -F audio=@samples/en_northwind_service.m4a -F contact_id=12345 http://lo
 
 (Illustrative: actual wording varies by run.)
 
-Errors name the stage that failed (`transcribe`, `extract`, `validate`, `crm_sync`): `422` when the extraction breaks a validation rule, `502` when OpenAI or HubSpot fails, `504` on timeout. Whatever was produced before the failure is returned too, so a failed CRM sync never loses the transcript.
+Errors name the stage that failed (`contact_check`, `transcribe`, `extract`, `validate`, `crm_sync`): `400` when `contact_id` does not exist in HubSpot (checked first, so nothing is transcribed or written), `422` when the extraction breaks a validation rule, `502` when OpenAI or HubSpot fails, `504` on timeout. Whatever was produced before the failure is returned too, so a failed CRM sync never loses the transcript.
 
 `GET /healthz` reports whether the service is in `live` or `dry_run` mode.
 

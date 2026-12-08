@@ -1,5 +1,5 @@
-// Package pipeline runs one voice note through transcribe → extract →
-// validate → CRM sync. Each stage sits behind a small interface so the
+// Package pipeline runs one voice note through contact check → transcribe →
+// extract → validate → CRM sync. Each stage sits behind a small interface so the
 // handler can be tested without network calls.
 package pipeline
 
@@ -23,6 +23,7 @@ type Extractor interface {
 }
 
 type CRM interface {
+	CheckContact(ctx context.Context, contactID string) error
 	Sync(ctx context.Context, n notes.VoiceNote, transcript, contactID string, recordedAt time.Time) (hubspot.Result, error)
 }
 
@@ -49,6 +50,7 @@ type Result struct {
 type Stage string
 
 const (
+	StageContact    Stage = "contact_check"
 	StageTranscribe Stage = "transcribe"
 	StageExtract    Stage = "extract"
 	StageValidate   Stage = "validate"
@@ -67,6 +69,11 @@ func (e *Error) Unwrap() error { return e.Err }
 
 func (p *Pipeline) Run(ctx context.Context, in Input) (Result, error) {
 	var res Result
+
+	// Checked first: a wrong contact ID should not cost a transcription.
+	if err := p.CRM.CheckContact(ctx, in.ContactID); err != nil {
+		return res, &Error{Stage: StageContact, Err: err}
+	}
 
 	transcript, err := p.Transcriber.Transcribe(ctx, in.Audio, in.Filename)
 	if err != nil {

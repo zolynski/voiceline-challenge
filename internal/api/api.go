@@ -12,6 +12,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
+	"github.com/zolynski/voiceline-challenge/internal/hubspot"
 	"github.com/zolynski/voiceline-challenge/internal/pipeline"
 )
 
@@ -124,13 +125,15 @@ func (h *Handler) fail(c *gin.Context, res pipeline.Result, err error) {
 
 	status := http.StatusBadGateway
 	switch {
+	case errors.Is(err, hubspot.ErrContactNotFound):
+		status = http.StatusBadRequest
 	case errors.Is(err, context.DeadlineExceeded):
 		status = http.StatusGatewayTimeout
 	case pe.Stage == pipeline.StageValidate:
 		status = http.StatusUnprocessableEntity
 	}
 	body := errorResponse{Error: pe.Err.Error(), Stage: pe.Stage}
-	if pe.Stage != pipeline.StageTranscribe {
+	if res.Transcript != "" {
 		body.Result = &res
 	}
 	c.JSON(status, body)
