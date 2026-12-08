@@ -24,7 +24,7 @@ In another terminal, send the German sample note:
 curl -s -F audio=@samples/de_baeckerei_huber.m4a http://localhost:8080/voice-notes
 ```
 
-Without `HUBSPOT_TOKEN` the service runs in **dry-run mode**: the full pipeline runs and the response includes the exact HubSpot requests it would have sent. To write for real, create a HubSpot private app with write access to contacts, notes and tasks, put its token in `.env`, and pass the ID of a contact to attach to:
+Without `HUBSPOT_TOKEN` the service runs in **dry-run mode**: the full pipeline runs and the response includes the exact HubSpot requests it would have sent. To write for real, create a HubSpot service key (**Development → Keys → Service keys → Create service key**; new private apps can no longer be created). Give it the scopes `crm.objects.contacts.read` and `crm.objects.contacts.write`, plus any notes or tasks scopes the picker offers. Put the key in `.env` as `HUBSPOT_TOKEN`, and pass the ID of a contact to attach to (the number in the contact's URL in HubSpot):
 
 ```bash
 curl -s -F audio=@samples/en_northwind_service.m4a -F contact_id=12345 http://localhost:8080/voice-notes
