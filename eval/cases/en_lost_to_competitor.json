@@ -1,0 +1,13 @@
+{
+  "name": "English, negative, no follow-up",
+  "recorded_at": "2026-12-08T11:45:00+01:00",
+  "transcript": "Okay, just left Brightline Packaging. Spoke with James Porter, their head of procurement. Bad news, honestly. They've signed with a competitor for the next two years, the other offer was about fifteen percent cheaper and they didn't care much about our service contract. He was polite but it's done. Nothing to follow up on for now, I'd just leave it.",
+  "expect": {
+    "language": "en",
+    "sentiment": "negative",
+    "contact_name": "James Porter",
+    "company": "Brightline",
+    "next_steps": [],
+    "summary_any": ["competitor", "cheaper"]
+  }
+}

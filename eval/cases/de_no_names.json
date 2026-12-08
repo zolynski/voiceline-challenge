@@ -1,0 +1,14 @@
+{
+  "name": "German, no names given: must not invent any",
+  "recorded_at": "2026-12-08T13:00:00+01:00",
+  "transcript": "Kurzer Stopp bei einem Interessenten im Gewerbegebiet, war spontan, ich hab den Namen vom Ansprechpartner leider nicht mitbekommen. Die haben Interesse an unseren Reinigungsmaschinen für die Lagerhalle, so drei bis vier Geräte. Ich sollte bei Gelegenheit mal Prospektmaterial vorbeibringen.",
+  "expect": {
+    "language": "de",
+    "contact_name": null,
+    "company": null,
+    "next_steps": [
+      {"due_date": null, "title_any": ["Prospekt", "Material", "Unterlagen"]}
+    ],
+    "summary_any": ["Reinigungsmaschinen", "Reinigung"]
+  }
+}

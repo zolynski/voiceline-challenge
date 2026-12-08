@@ -1,0 +1,16 @@
+{
+  "name": "English, relative dates across a month boundary",
+  "recorded_at": "2026-12-08T17:30:00+01:00",
+  "transcript": "Great meeting at Contoso Pharma with Dr. Sarah Klein from the lab team. They want to pilot our sample tracking setup in one lab first. Two things: first thing Monday I'll send her the pilot proposal, and by the end of the month we need to have the data protection agreement signed off with their legal team. She was really enthusiastic about it.",
+  "expect": {
+    "language": "en",
+    "sentiment": "positive",
+    "contact_name": "Sarah Klein",
+    "company": "Contoso",
+    "next_steps": [
+      {"due_date": "2026-12-14", "title_any": ["proposal"]},
+      {"due_date": "2026-12-31", "title_any": ["data protection", "agreement", "DPA"]}
+    ],
+    "summary_any": ["pilot"]
+  }
+}

@@ -1,0 +1,10 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY:?set OPENAI_API_KEY in .env}
+      OPENAI_TRANSCRIBE_MODEL: ${OPENAI_TRANSCRIBE_MODEL:-}
+      OPENAI_EXTRACT_MODEL: ${OPENAI_EXTRACT_MODEL:-}
+      HUBSPOT_TOKEN: ${HUBSPOT_TOKEN:-}

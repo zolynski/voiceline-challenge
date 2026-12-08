@@ -1,0 +1,16 @@
+{
+  "name": "German, named customer, two dated follow-ups",
+  "recorded_at": "2026-12-08T16:10:00+01:00",
+  "transcript": "So, kurze Notiz zum Termin eben bei der Bäckerei Huber in Freising. Ich war bei Frau Huber, der Inhaberin. Sie ist sehr zufrieden mit dem Teigkneter, den wir letztes Jahr geliefert haben, und will jetzt auch den alten Etagenofen ersetzen. Budget liegt so um die vierzigtausend Euro. Sie vergleicht noch mit Wachtel, aber war offen für uns. Ich muss ihr bis Freitag ein Angebot für den neuen Ofen schicken, das ist wichtig, weil sie am Wochenende mit ihrem Mann entscheidet. Und dann soll ich sie nächsten Dienstag nochmal anrufen.",
+  "expect": {
+    "language": "de",
+    "sentiment": "positive",
+    "contact_name": "Huber",
+    "company": "Bäckerei Huber",
+    "next_steps": [
+      {"due_date": "2026-12-11", "title_any": ["Angebot"], "priority": "HIGH"},
+      {"due_date": "2026-12-15", "title_any": ["anruf", "Anruf", "Rückruf", "telefon"]}
+    ],
+    "summary_any": ["Ofen"]
+  }
+}

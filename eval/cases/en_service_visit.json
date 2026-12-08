@@ -1,0 +1,17 @@
+{
+  "name": "English service visit, task due tomorrow",
+  "recorded_at": "2026-12-08T09:20:00+01:00",
+  "transcript": "Service visit at Northwind Logistics, warehouse two. Mike Chen showed me the conveyor that keeps stopping. Found a worn drive belt and a sensor that's out of alignment. I realigned the sensor, so it's running again, but the belt needs replacing. I need to order the replacement belt tomorrow, part number DB-4471, and then schedule the install once it arrives, probably sometime next week. Mike was fine with that.",
+  "expect": {
+    "language": "en",
+    "sentiment": "neutral",
+    "contact_name": "Mike Chen",
+    "company": "Northwind",
+    "next_steps": [
+      {"due_date": "2026-12-09", "title_any": ["belt", "order"]},
+      {"title_any": ["install", "schedule"]}
+    ],
+    "summary_any": ["belt"],
+    "key_points_any": ["DB-4471"]
+  }
+}
